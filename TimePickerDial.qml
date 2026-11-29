@@ -40,9 +40,13 @@ Popup {
     parent: Overlay.overlay
     anchors.centerIn: parent
 
+    // The card sits one tone below the dial disc (surfaceContainerHigh) so the
+    // picker reads against it, and the hairline keeps it defined on dark themes.
     background: Rectangle {
-        color: Theme.surfaceContainerHigh
+        color: Theme.surfaceContainer
         radius: Theme.cornerRadiusL
+        border.width: Theme.layerOutlineWidth
+        border.color: Theme.outlineMedium
     }
 
     Overlay.modal: Rectangle {
