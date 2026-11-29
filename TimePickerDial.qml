@@ -40,6 +40,11 @@ Popup {
     parent: Overlay.overlay
     anchors.centerIn: parent
 
+    background: Rectangle {
+        color: Theme.surfaceContainerHigh
+        radius: Theme.cornerRadiusL
+    }
+
     Overlay.modal: Rectangle {
         color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
     }
