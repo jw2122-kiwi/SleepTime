@@ -249,7 +249,6 @@ Item {
                             height: parent.height
                             radius: height / 2
                             color: Theme.primary
-                            Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                         }
                     }
 
@@ -333,7 +332,7 @@ Item {
                                     color: durationButton.isSelected
                                            ? Theme.withAlpha(Theme.primary, 0.18)
                                            : Theme.withAlpha(Theme.surfaceContainerHighest, 0.85)
-                                    border.width: durationButton.isSelected ? 2 : 0
+                                    border.width: durationButton.isSelected ? Theme.spacingXS / 2 : 0
                                     border.color: Theme.primary
 
                                     Rectangle {

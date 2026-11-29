@@ -218,7 +218,7 @@ PluginComponent {
     readonly property string statePluginId: "sleepTime"
 
     // ── Clock display ───────────────────────────────────────────────
-    property bool is12Hour: true
+    property bool is12Hour: root.computeIs12Hour()
 
     function computeIs12Hour() {
         if (root.hourFormat === "12") return true;
@@ -236,7 +236,6 @@ PluginComponent {
         }
     }
 
-    onHourFormatChanged: root.is12Hour = root.computeIs12Hour()
 
     function pad2(n) {
         return n < 10 ? "0" + n : "" + n;
@@ -367,13 +366,11 @@ PluginComponent {
     property int uiTickCounter: 0
 
     Component.onCompleted: {
-        // PluginComponent's own Component.onCompleted is overridden here, so
-        // load the settings explicitly — otherwise pluginData stays empty and
-        // every setting silently falls back to its default.
-        root.loadPluginData();
+        // PluginComponent's own onCompleted loads pluginData — QML runs both
+        // handlers, so no explicit load is needed here.
         root.bootSuppressUntil = Date.now() + 20000;
         bootSuppressTimer.restart();
-        root.is12Hour = root.computeIs12Hour();
+        root.rearmTimers();
         root.refreshExtensionUsedToday();
         root.loadPhrases();
         if (!gOwnerId.value)
@@ -389,23 +386,63 @@ PluginComponent {
     onPluginServiceChanged: {
         if (!pluginService)
             return;
-        // PluginComponent's own onPluginServiceChanged is overridden here too,
-        // so settings loaded before pluginService existed need a refresh.
-        root.loadPluginData();
+        // The base onPluginServiceChanged reloads pluginData; these depend on
+        // the service being present.
         root.refreshExtensionUsedToday();
         root.loadPhrases();
         if (!gOwnerId.value)
             gOwnerId.set(root.instanceId);
     }
 
-    // Engine clock: minute precision while idle, second precision while a
-    // session is active (overlay, snooze countdown, exact end and expiry).
-    // A permanent 1 s timer would re-evaluate every PluginGlobalVar in every
-    // plugin once per second, 24/7 — so it only ticks fast when needed.
+    // Engine clock: minute precision except while an extension is running
+    // (the only place a m:ss countdown is shown). Session end and snooze
+    // expiry are driven by one-shot wall-clock-rearmed timers instead of a
+    // permanent 1 s tick, which would re-evaluate bindings on every
+    // fullscreen overlay all night.
     // SystemClock has no ticked signal here; `date` is notified per tick.
     SystemClock {
-        precision: gSessionActive.value ? SystemClock.Seconds : SystemClock.Minutes
+        precision: gSnoozeUntilMs.value > 0 ? SystemClock.Seconds : SystemClock.Minutes
         onDateChanged: root.tick()
+    }
+
+    // One-shot timers for exact session end and snooze expiry. QML timers do
+    // not advance across suspend, so they are rearmed from wall clock on
+    // resume and on every state change; the minute tick re-checks both as a
+    // safety net.
+    Timer {
+        id: sessionEndTimer
+        repeat: false
+        onTriggered: {
+            if (gSessionActive.value && Date.now() >= gSessionEndAtMs.value)
+                root.endSession(true);
+        }
+    }
+
+    Timer {
+        id: snoozeExpiryTimer
+        repeat: false
+        onTriggered: {
+            if (gSnoozeUntilMs.value > 0 && Date.now() >= gSnoozeUntilMs.value) {
+                gSnoozeUntilMs.set(0);
+                root.updateOverlayState();
+            }
+        }
+    }
+
+    function rearmTimers() {
+        const nowMs = Date.now();
+        if (gSessionActive.value && gSessionEndAtMs.value > nowMs) {
+            sessionEndTimer.interval = Math.min(gSessionEndAtMs.value - nowMs, 2147483000);
+            sessionEndTimer.restart();
+        } else {
+            sessionEndTimer.stop();
+        }
+        if (gSnoozeUntilMs.value > nowMs) {
+            snoozeExpiryTimer.interval = Math.min(gSnoozeUntilMs.value - nowMs, 2147483000);
+            snoozeExpiryTimer.restart();
+        } else {
+            snoozeExpiryTimer.stop();
+        }
     }
 
     // One-shot just after boot suppression ends: with minute ticks the
@@ -431,6 +468,9 @@ PluginComponent {
             root.updateOverlayState();
         }
         function onSessionResumed() {
+            // QML timers do not advance across suspend — re-arm from wall
+            // clock so an expired session/snooze resolves right away
+            root.rearmTimers();
             if (!SessionService.locked && !SettingsData.lockBeforeSuspend) {
                 root.sessionLocked = false;
                 root.updateOverlayState();
@@ -511,6 +551,7 @@ PluginComponent {
             gOwnerId.set(root.instanceId);
         gSessionActive.set(true);
         root.updateOverlayState();
+        root.rearmTimers();
 
         if (root.autoSetDND)
             SessionData.setDoNotDisturb(true);
@@ -549,6 +590,7 @@ PluginComponent {
                 root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Good morning — sleep session complete."));
         }
         console.info("[sleep-time] session ended", "natural=", natural);
+        root.rearmTimers();
     }
 
     function stopSession() {
@@ -593,6 +635,7 @@ PluginComponent {
         gSnoozeUntilMs.set(Date.now() + mins * 60000);
         root.extensionUsedToday = true;
         root.updateOverlayState();
+        root.rearmTimers();
         console.info("[sleep-time] awake time extended by", mins, "minutes (once per day)");
         return true;
     }
@@ -602,6 +645,7 @@ PluginComponent {
             return;
         gSnoozeUntilMs.set(0);
         root.updateOverlayState();
+        root.rearmTimers();
     }
 
     // ── Pre-bed reminder ────────────────────────────────────────────

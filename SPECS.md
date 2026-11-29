@@ -2,7 +2,7 @@
 
 Sleep Time is a scheduled wind-down mode plugin for DankMaterialShell.
 
-- Plugin id: `sleepTime` (author: johannes, version 1.4.0, MIT)
+- Plugin id: `sleepTime` (author: johannes, version 1.5.0, MIT)
 - Surfaces: `daemon` **and** `widget`, both backed by `SleepTimeWidget.qml`
   (same dual-surface pattern as `takeABreak`)
 - Design and coding follow the DMS Ketchup (kp) plugin; the time picker adapts the DankTimeInput dial
@@ -54,11 +54,10 @@ ownership election prevents a double engine tick. This is required because a
 
 ## Component lifecycle
 
-- `Component.onCompleted` (and `onPluginServiceChanged`) explicitly call
-  `loadPluginData()`. `PluginComponent` normally does this in its own
-  `onCompleted`, but overriding that handler from the plugin suppresses the
-  base implementation, leaving `pluginData` empty and every setting on its
-  default.
+- `Component.onCompleted` and `onPluginServiceChanged` are also implemented by
+  `PluginComponent`, and QML runs both handlers — the base already calls
+  `loadPluginData()`, so the plugin's handlers only add their own setup
+  (boot suppression, timer re-arm, phrase loading, ownership claim)
 - `uiTickCounter` is incremented by **every** instance on each clock tick (not
   only the owner), because the pill, snooze countdown and progress bar use it
   as a change signal; owner-only increments left them frozen.
@@ -94,12 +93,14 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
 
 ## Engine clock and tick (owner only)
 
-The engine runs on a Quickshell `SystemClock`: **minute** precision while
-idle, **second** precision while a session is active (overlay, snooze
-countdown, exact end and expiry). A permanent 1 s timer would re-evaluate
-every `PluginGlobalVar` in every plugin once per second, 24/7 — the clock
-only ticks fast when a session needs it. A one-shot timer 21 s after load
-ends the boot suppression without waiting for the next minute boundary.
+The engine runs on a Quickshell `SystemClock`: **minute** precision except
+while an extension is running (the only visible m:ss countdown). A permanent
+1 s tick would re-evaluate bindings on every fullscreen overlay all night.
+Session end and snooze expiry are driven by **one-shot timers** rearmed from
+wall clock on every state change and on resume (QML timers do not advance
+across suspend); the minute tick re-checks both as a safety net. A one-shot
+timer 21 s after load ends the boot suppression without waiting for the next
+minute boundary.
 
 1. Scheduled start: `inWindow(now) && dayEnabled && minutesUntilEnd >= 2`
 2. Natural end: `nowMs >= sessionEndAtMs` → log night, sound, notification

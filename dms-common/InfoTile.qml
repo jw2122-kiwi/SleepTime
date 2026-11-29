@@ -28,16 +28,16 @@ StyledRect {
         id: layout
         anchors.fill: parent
         anchors.margins: Theme.spacingM
-        spacing: 4
+        spacing: Theme.spacingXS
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Theme.spacingS
             visible: root.iconName !== ""
 
             DCommon.DIcon {
                 name: root.iconName
-                size: 14
+                size: Theme.iconSizeSmall
                 color: root.accentColor
                 opacity: 0.8
             }

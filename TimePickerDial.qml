@@ -120,7 +120,7 @@ Popup {
                 const h = idx === 0 ? 12 : idx;
                 setDraft(to24(h, root.draftHour24 >= 12), root.draftMinute);
             } else {
-                const inner = dist < (root.dialSize / 2 - 12) * 0.58;
+                const inner = dist < (root.dialSize / 2 - Theme.spacingM) * 0.58;
                 setDraft(inner ? idx + 12 : idx, root.draftMinute);
             }
         } else {
@@ -293,8 +293,8 @@ Popup {
 
             StyledRect {
                 id: hourSegment
-                width: 68
-                height: 58
+                width: Theme.iconSizeLarge * 2 + Theme.spacingXS
+                height: Theme.iconSizeLarge + Theme.spacingXL
                 radius: Theme.cornerRadius
                 color: root.editMode === "hour" ? Theme.primary : Theme.surfaceContainerHigh
                 Behavior on color {
@@ -343,8 +343,8 @@ Popup {
 
             StyledRect {
                 id: minuteSegment
-                width: 68
-                height: 58
+                width: Theme.iconSizeLarge * 2 + Theme.spacingXS
+                height: Theme.iconSizeLarge + Theme.spacingXL
                 radius: Theme.cornerRadius
                 color: root.editMode === "minute" ? Theme.primary : Theme.surfaceContainerHigh
                 Behavior on color {
@@ -390,8 +390,8 @@ Popup {
             StyledRect {
                 id: amSegment
                 visible: root.is12Hour
-                width: 42
-                height: 58
+                width: Theme.iconSizeLarge + Theme.spacingM
+                height: Theme.iconSizeLarge + Theme.spacingXL
                 radius: Theme.cornerRadius
                 color: root.draftHour24 < 12 ? Theme.primary : Theme.surfaceContainerHigh
                 Behavior on color {
@@ -424,8 +424,8 @@ Popup {
             StyledRect {
                 id: pmSegment
                 visible: root.is12Hour
-                width: 42
-                height: 58
+                width: Theme.iconSizeLarge + Theme.spacingM
+                height: Theme.iconSizeLarge + Theme.spacingXL
                 radius: Theme.cornerRadius
                 color: root.draftHour24 >= 12 ? Theme.primary : Theme.surfaceContainerHigh
                 Behavior on color {
@@ -531,8 +531,8 @@ Popup {
                     const outerR = size / 2 - 12;
                     const innerR = outerR * 0.58;
                     const numR = outerR - 30;
-                    const innerNumR = innerR - 24;
-                    const handleR = 18;
+                    const innerNumR = innerR - Theme.spacingXL;
+                    const handleR = Theme.iconSizeMedium;
                     const hourMode = root.editMode === "hour";
 
                     ctx.textAlign = "center";
@@ -729,7 +729,7 @@ Popup {
                 backgroundColor: Theme.surfaceContainerHigh
                 textColor: Theme.surfaceText
                 width: (parent.width - parent.spacing) / 2
-                buttonHeight: 40
+                buttonHeight: Theme.iconButtonSize
                 onClicked: root.cancelTime()
             }
 
@@ -739,7 +739,7 @@ Popup {
                 backgroundColor: Theme.primary
                 textColor: Theme.primaryText
                 width: (parent.width - parent.spacing) / 2
-                buttonHeight: 40
+                buttonHeight: Theme.iconButtonSize
                 onClicked: root.confirmTime()
             }
         }

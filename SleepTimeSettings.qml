@@ -548,7 +548,7 @@ PluginSettings {
             Row {
                 width: parent.width
                 spacing: Theme.spacingXS
-                height: 60
+                height: Theme.iconSizeLarge + Theme.spacingXL + Theme.spacingXS
 
                 Repeater {
                     model: root.last7Nights
@@ -718,7 +718,7 @@ PluginSettings {
 
         Component.onCompleted: dayChips.loadValue()
 
-        implicitHeight: 36
+        implicitHeight: Theme.iconSizeLarge + Theme.spacingXS
 
         Row {
             anchors.verticalCenter: parent.verticalCenter

@@ -6,7 +6,7 @@ import qs.DCommon.Widgets as DCommon
 Item {
     id: root
     width: parent.width
-    height: 32
+    height: Theme.iconSizeLarge
 
     property alias text: titleText.text
     property string icon: ""
@@ -65,7 +65,7 @@ Item {
 
         DCommon.DIcon {
             name: root.icon
-            size: 18
+            size: Theme.iconSizeSmall
             color: root.titleColor
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
@@ -83,7 +83,7 @@ Item {
 
         DCommon.DIcon {
             name: root.isExpanded ? "expand_less" : "expand_more"
-            size: 16
+            size: Theme.iconSizeSmall
             color: Theme.surfaceVariantText
             visible: root.collapsible
             anchors.verticalCenter: parent.verticalCenter
@@ -105,8 +105,8 @@ Item {
 
     Item {
         id: resetButton
-        width: 32
-        height: 32
+        width: Theme.iconSizeLarge
+        height: Theme.iconSizeLarge
         visible: root.showReset
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
@@ -119,7 +119,7 @@ Item {
 
         DCommon.DIcon {
             name: "restart_alt"
-            size: 18
+            size: Theme.iconSizeSmall
             color: Theme.primary
             anchors.centerIn: parent
             opacity: root.showReset ? 1 : 0
