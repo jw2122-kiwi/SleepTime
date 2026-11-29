@@ -33,8 +33,8 @@ Extending your awake time is deliberately high-friction.
 - Fullscreen overlay on every screen: random sleep icon, sleep quote, end time
 - Extend awake time: 5–60 min picker with 60-second hold-to-confirm, once per day
 - Per-day schedule (Mon–Sun chips) and a pre-bed reminder (default 15 min before)
-- Optional Do-Not-Disturb during the session, media pause at session start,
-  start/end sounds and notifications
+- Optional Do-Not-Disturb during the session, media pause whenever the
+  overlay appears, start/end sounds and notifications
 - Statistics: nights logged, last-7-nights chart
 - Quotes and UI in English, German, Spanish and French
 - IPC interface for scripting

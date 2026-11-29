@@ -2,7 +2,7 @@
 
 Sleep Time is a scheduled wind-down mode plugin for DankMaterialShell.
 
-- Plugin id: `sleepTime` (author: johannes, version 1.1.1, MIT)
+- Plugin id: `sleepTime` (author: johannes, version 1.2.0, MIT)
 - Surfaces: `daemon` **and** `widget`, both backed by `SleepTimeWidget.qml`
   (same dual-surface pattern as `takeABreak`)
 - Design and coding follow the DMS Ketchup (kp) plugin; the time picker adapts the DankTimeInput dial
@@ -109,8 +109,10 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
 - **Screen locked** (SessionService signals): overlay deferred; opens on unlock
 - **DND** (`autoSetDND`): enabled at session start, restored at end; the
   end-notification is sent after DND is cleared, like kp
-- **Media pause** (`pauseMedia`): pauses all MPRIS players at session start;
-  no resume (kp behavior)
+- **Media pause** (`pauseMedia`, default on): pauses all MPRIS players
+  whenever the overlay becomes visible — at session start (immediately,
+  even during boot suppression) and when it returns after an extension
+  expires; no resume (kp behavior)
 - **Notifications** respect DND at send time; reminder and start/end can be
   toggled separately (`notifyOnStartEnd`)
 - **Awake-time extension** (`extendSession`): sets `snoozeUntilMs`, allowed

@@ -379,9 +379,9 @@ PluginSettings {
 
             ToggleSetting {
                 settingKey: "pauseMedia"
-                label: I18n.trFor("sleepTime", "Pause media at session start")
-                description: I18n.trFor("sleepTime", "Pause all playing media players when the sleep session starts; they stay paused")
-                defaultValue: false
+                label: I18n.trFor("sleepTime", "Pause media")
+                description: I18n.trFor("sleepTime", "Pause all playing media whenever the overlay appears — at session start and when it returns after an extension")
+                defaultValue: true
             }
 
             ToggleSetting {

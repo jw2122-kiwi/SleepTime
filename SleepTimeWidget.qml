@@ -46,7 +46,7 @@ PluginComponent {
     property bool allowSnooze: pluginData.allowSnooze ?? true
     property int snoozeMinutes: toIntSetting(pluginData.snoozeMinutes, 5, 1, 15)
     property bool autoSetDND: pluginData.autoSetDND ?? false
-    property bool pauseMedia: pluginData.pauseMedia ?? false
+    property bool pauseMedia: pluginData.pauseMedia ?? true
     property bool soundsEnabled: pluginData.soundsEnabled ?? false
     property bool notifyOnStartEnd: pluginData.notifyOnStartEnd ?? true
     property var activeDaysList: parseActiveDays(pluginData.activeDays)
@@ -367,8 +367,13 @@ PluginComponent {
             && gSnoozeUntilMs.value === 0
             && Date.now() >= root.bootSuppressUntil
             && !root.sessionLocked;
-        if (gOverlayVisible.value !== want)
+        if (gOverlayVisible.value !== want) {
             gOverlayVisible.set(want);
+            // Pause media whenever the overlay appears — not only at session
+            // start, but also when it returns after an extension ends.
+            if (want && root.pauseMedia)
+                root.pauseMediaPlayers();
+        }
     }
 
     function startSession(manual, suppressFeedback) {
