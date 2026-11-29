@@ -37,7 +37,7 @@ Extending your awake time is deliberately high-friction.
   overlay appears, start/end sounds and notifications
 - Statistics: nights that ran to their scheduled end (today / last 7 days /
   last 400 days) plus a per-day chart; early ends do not count
-- Quotes and UI in English, German, Spanish and French
+- Quotes and UI translated into the 22 DMS languages (ar, bg, de, eo, es, fa, fr, he, hu, it, ja, ko, nl, pl, pt, ru, sv, tr, uk, vi, zh_CN, zh_TW); English fallback
 - IPC interface for scripting
 
 ## Installation

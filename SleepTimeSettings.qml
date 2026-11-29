@@ -488,10 +488,29 @@ PluginSettings {
             defaultValue: "system"
             options: [
                 { label: I18n.trFor("sleepTime", "System"), value: "system" },
-                { label: "English", value: "en" },
+                { label: "العربية", value: "ar" },
+                { label: "Български", value: "bg" },
                 { label: "Deutsch", value: "de" },
+                { label: "Esperanto", value: "eo" },
                 { label: "Español", value: "es" },
-                { label: "Français", value: "fr" }
+                { label: "فارسی", value: "fa" },
+                { label: "Français", value: "fr" },
+                { label: "עברית", value: "he" },
+                { label: "Magyar", value: "hu" },
+                { label: "Italiano", value: "it" },
+                { label: "日本語", value: "ja" },
+                { label: "한국어", value: "ko" },
+                { label: "Nederlands", value: "nl" },
+                { label: "Polski", value: "pl" },
+                { label: "Português", value: "pt" },
+                { label: "Русский", value: "ru" },
+                { label: "Svenska", value: "sv" },
+                { label: "Türkçe", value: "tr" },
+                { label: "Українська", value: "uk" },
+                { label: "Tiếng Việt", value: "vi" },
+                { label: "中文（简体）", value: "zh_CN" },
+                { label: "中文（繁體）", value: "zh_TW" },
+                { label: "English", value: "en" }
             ]
         }
     }

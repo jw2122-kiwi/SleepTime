@@ -32,7 +32,7 @@ via IPC.
 | `SleepTimeSettings.qml` | Settings page (cards) + statistics |
 | `SleepTimeOverlay.qml` | Fullscreen overlay — one `PanelWindow` per screen (`Repeater { model: Quickshell.screens }`), extend picker with hold-to-confirm |
 | `TimePickerDial.qml` | Material-You-3 dial picker (from DankTimeInput) as a modal `Popup` for start/end time |
-| `translations/` | `{ "tips": { "<english>": "<translation>" } }` + UI strings, en/de/es/fr |
+| `translations/` | `{ "tips": { "<english>": "<translation>" } }` for every UI string and the 12 quotes; 22 languages (the DMS POEditor set: ar, bg, de, eo, es, fa, fr, he, hu, it, ja, ko, nl, pl, pt, ru, sv, tr, uk, vi, zh_CN, zh_TW) |
 | `dms-common/` | Design-system components copied from dmsKetchup |
 
 ## Plugin surfaces
@@ -170,7 +170,7 @@ minute boundary.
   sounds, hour format
 - Schedule: active days (Mon–Sun chips, all on by default), pre-bed reminder
   toggle + lead time (5–60 min, default 15)
-- Phrases: quote language (System/en/de/es/fr). `system` resolves via DMS's
+- Phrases: quote language (System + the 22 shipped languages). `system` resolves via DMS's
   built-in plugin-translation loading (`I18n.trFor`); an explicit language
   loads `translations/<lang>.json` through `Quickshell.Io.FileView` so the
   quote language can differ from the system language
