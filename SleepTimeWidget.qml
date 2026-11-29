@@ -217,6 +217,14 @@ PluginComponent {
     property string instanceId: Math.random().toString(36).substring(2)
     readonly property string statePluginId: "sleepTime"
 
+    // ── State housekeeping ──────────────────────────────────────────
+    // dismissed-, extended-day-, extended-session- and reminder- markers are
+    // only ever read during their own window/day, so older ones are dead
+    // weight. nights- counters live as long as the stats look back.
+    readonly property int markerRetentionDays: 7
+    readonly property int statsRetentionDays: 400
+    readonly property var markerPrefixes: ["dismissed", "extended-day", "extended-session", "reminder"]
+
     // ── Clock display ───────────────────────────────────────────────
     property bool is12Hour: root.computeIs12Hour()
 
@@ -311,6 +319,58 @@ PluginComponent {
             "dismissed-" + root.windowStartDayKey(now, nowMinute), false);
     }
 
+    // Prune once per load: read the plugin's own state file to learn which
+    // markers exist (PluginService only offers load/save/remove by key) and
+    // drop the expired ones. Loading any key first pulls the whole file into
+    // PluginService's cache — removePluginStateKey is a no-op while it is empty.
+    FileView {
+        id: stateFile
+        watchChanges: false
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.pruneState(stateFile.text())
+        onLoadFailed: (error) => {
+            // Fresh install: no state file yet, nothing to prune.
+        }
+    }
+
+    function scheduleStatePrune() {
+        if (!pluginService)
+            return;
+        const path = pluginService.getPluginStatePath(root.statePluginId);
+        if (path === "" || stateFile.path === path)
+            return;
+        pluginService.loadPluginState(root.statePluginId, "", null);
+        stateFile.path = path;
+    }
+
+    function pruneState(json) {
+        let state;
+        try {
+            state = JSON.parse(json);
+        } catch (e) {
+            console.warn("[sleep-time] unreadable state file", e.message);
+            return;
+        }
+        if (!state || typeof state !== "object")
+            return;
+        const now = Date.now();
+        for (const key of Object.keys(state)) {
+            const match = /^(.+?)-(\d{4})-(\d{2})-(\d{2})/.exec(key);
+            if (!match)
+                continue;
+            const prefix = match[1];
+            const isMarker = root.markerPrefixes.indexOf(prefix) !== -1;
+            const isStats = prefix === "nights";
+            if (!isMarker && !isStats)
+                continue;
+            const day = new Date(Number(match[2]), Number(match[3]) - 1, Number(match[4])).getTime();
+            const retention = isStats ? root.statsRetentionDays : root.markerRetentionDays;
+            if (now - day > retention * 86400000)
+                pluginService.removePluginStateKey(root.statePluginId, key);
+        }
+    }
+
     function nextWindowMinutesUntil(now, nowMinute) {
         const s = root.startTimeMinutes;
         for (let offset = 0; offset <= 7; offset++) {
@@ -372,6 +432,7 @@ PluginComponent {
         bootSuppressTimer.restart();
         root.rearmTimers();
         root.refreshExtensionUsedToday();
+        root.scheduleStatePrune();
         root.loadPhrases();
         if (!gOwnerId.value)
             gOwnerId.set(root.instanceId);
@@ -389,6 +450,7 @@ PluginComponent {
         // The base onPluginServiceChanged reloads pluginData; these depend on
         // the service being present.
         root.refreshExtensionUsedToday();
+        root.scheduleStatePrune();
         root.loadPhrases();
         if (!gOwnerId.value)
             gOwnerId.set(root.instanceId);

@@ -2,7 +2,7 @@
     "id": "sleepTime",
     "name": "Sleep Time",
     "description": "Scheduled wind-down mode with a fullscreen sleep overlay, quotes, and snooze",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "license": "MIT",
     "author": "johannes",
     "icon": "bedtime",

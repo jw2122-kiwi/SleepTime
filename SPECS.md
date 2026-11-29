@@ -91,6 +91,13 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
 - Sessions do not survive a shell restart; the tick re-derives scheduled
   sessions from the window
 
+State-file keys (`PluginService` state, not `pluginData`): `nights-<date>`
+night counters, `reminder-<date>-<minuteOfDay>`, `dismissed-<windowDay>`,
+`extended-day-<date>` and `extended-session-<date>`. Markers are only read
+during their own window/day, so on load the plugin reads its own state file
+once and removes markers older than 7 days and night counters older than 400
+days (the stats horizon) — the file cannot grow forever.
+
 ## Engine clock and tick (owner only)
 
 The engine runs on a Quickshell `SystemClock`: **minute** precision except
@@ -165,8 +172,8 @@ minute boundary.
   toggle + lead time (5–60 min, default 15)
 - Phrases: quote language (System/en/de/es/fr). `system` resolves via DMS's
   built-in plugin-translation loading (`I18n.trFor`); an explicit language
-  loads `translations/<lang>.json` (kp's cat/Proc pattern) so the quote
-  language can differ from the system language
+  loads `translations/<lang>.json` through `Quickshell.Io.FileView` so the
+  quote language can differ from the system language
 - Statistics: Today / This Week / Total tiles + Last-7-nights chart + Reset
 - Times persist in `plugin_settings.json` (pluginData); nights/reminders and
   the once-per-day extension markers in

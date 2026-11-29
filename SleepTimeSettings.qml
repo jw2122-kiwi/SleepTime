@@ -96,6 +96,14 @@ PluginSettings {
         }
     }
 
+    // Every removed state key emits pluginStateChanged, so a burst (stats
+    // reset, load-time pruning) must collapse into one stats scan.
+    Timer {
+        id: statsRefreshTimer
+        interval: 0
+        onTriggered: root.refreshStats()
+    }
+
     Connections {
         target: PluginService
         ignoreUnknownSignals: true
@@ -105,7 +113,7 @@ PluginSettings {
         }
         function onPluginStateChanged(changedPluginId) {
             if (changedPluginId === "sleepTime")
-                root.refreshStats();
+                statsRefreshTimer.restart();
         }
     }
 
@@ -183,7 +191,11 @@ PluginSettings {
         for (let d = 0; d < 400; d++) {
             const date = new Date(today);
             date.setDate(today.getDate() - d);
-            pluginService.removePluginStateKey(root.pluginId, "nights-" + root.formatDateKey(date));
+            const key = "nights-" + root.formatDateKey(date);
+            // Only keys that exist — removal emits per call
+            if (pluginService.loadPluginState(root.pluginId, key, null) === null)
+                continue;
+            pluginService.removePluginStateKey(root.pluginId, key);
         }
         root.refreshStats();
     }
