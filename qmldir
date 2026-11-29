@@ -1,0 +1,4 @@
+module SleepTime
+SleepTimeWidget 1.0 SleepTimeWidget.qml
+SleepTimeSettings 1.0 SleepTimeSettings.qml
+SleepTimeOverlay 1.0 SleepTimeOverlay.qml
