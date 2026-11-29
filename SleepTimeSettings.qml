@@ -371,7 +371,7 @@ PluginSettings {
                 defaultValue: 5
                 minimum: 1
                 maximum: 15
-                unit: "m"
+                unit: I18n.trFor("sleepTime", "m")
             }
 
             ToggleSetting {
@@ -408,8 +408,8 @@ PluginSettings {
                 description: I18n.trFor("sleepTime", "\"System\" follows your locale. Used for the pill, overlay, and popout times.")
                 options: [
                     { label: I18n.trFor("sleepTime", "System"), value: "system" },
-                    { label: "12-hour", value: "12" },
-                    { label: "24-hour", value: "24" }
+                    { label: I18n.trFor("sleepTime", "12-hour"), value: "12" },
+                    { label: I18n.trFor("sleepTime", "24-hour"), value: "24" }
                 ]
                 defaultValue: "system"
             }
@@ -469,7 +469,7 @@ PluginSettings {
                 defaultValue: 15
                 minimum: 5
                 maximum: 60
-                unit: "m"
+                unit: I18n.trFor("sleepTime", "m")
             }
         }
     }
@@ -693,7 +693,11 @@ PluginSettings {
             }
 
             StyledText {
-                text: I18n.trFor("sleepTime", "Sleep Time keeps your evenings distraction-free. At the start time a fullscreen overlay covers every screen with a sleep quote and the end time — no countdown ticking. Press Extend awake time, pick 5 to 60 minutes, then hold the Return key or the button for one full minute to confirm — the overlay hides for that time and comes back afterwards. Awake time can be extended only once a day; restarting the shell or rebooting the device does not reset it. Wait until the end time and the overlay disappears on its own.\n\n• Window: " + root.startTimeValue + " – " + root.endTimeValue + "\n• Extend: 5–60 min, once per day, hold 1 minute to confirm\n• Esc closes the duration picker\n• Sessions ended naturally are counted as nights in the statistics")
+                text: I18n.trFor("sleepTime", "Sleep Time keeps your evenings distraction-free. At the start time a fullscreen overlay covers every screen with a sleep quote and the end time — no countdown ticking. Press Extend awake time, pick 5 to 60 minutes, then hold the Return key or the button for one full minute to confirm — the overlay hides for that time and comes back afterwards. Awake time can be extended only once a day; restarting the shell or rebooting the device does not reset it. Wait until the end time and the overlay disappears on its own.")
+                    + "\n\n" + I18n.trFor("sleepTime", "• Window: %1").arg(root.startTimeValue + " – " + root.endTimeValue)
+                    + "\n" + I18n.trFor("sleepTime", "• Extend: 5–60 min, once per day, hold 1 minute to confirm")
+                    + "\n" + I18n.trFor("sleepTime", "• Esc closes the duration picker")
+                    + "\n" + I18n.trFor("sleepTime", "• Sessions ended naturally are counted as nights in the statistics")
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceVariantText
                 wrapMode: Text.WordWrap

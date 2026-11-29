@@ -733,7 +733,7 @@ Popup {
             spacing: Theme.spacingS
 
             DCommon.DButton {
-                text: I18n.tr("Cancel")
+                text: I18n.trFor("sleepTime", "Cancel")
                 iconName: "close"
                 backgroundColor: Theme.surfaceContainerHigh
                 textColor: Theme.surfaceText

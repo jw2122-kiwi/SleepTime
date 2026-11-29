@@ -649,7 +649,7 @@ PluginComponent {
             root.logNight();
             root.playTimerSound();
             if (root.notifyOnStartEnd && !SessionData.doNotDisturb)
-                root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Good morning — sleep session complete."));
+                root.sendNotification(I18n.trFor("sleepTime", "Sleep Time"), I18n.trFor("sleepTime", "Good morning — sleep session complete."));
         }
         console.info("[sleep-time] session ended", "natural=", natural);
         root.rearmTimers();
@@ -734,7 +734,7 @@ PluginComponent {
             return;
         pluginService.savePluginState(root.statePluginId, stateKey, true);
         if (!SessionData.doNotDisturb)
-            root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Sleep mode starts at %1").arg(root.startTimeText));
+            root.sendNotification(I18n.trFor("sleepTime", "Sleep Time"), I18n.trFor("sleepTime", "Sleep mode starts at %1").arg(root.startTimeText));
     }
 
     // ── Notifications / sounds / media ──────────────────────────────
@@ -745,7 +745,7 @@ PluginComponent {
     function notifyStart() {
         if (!root.notifyOnStartEnd || SessionData.doNotDisturb)
             return;
-        root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Sleep mode active until %1").arg(root.formattedSessionEnd()));
+        root.sendNotification(I18n.trFor("sleepTime", "Sleep Time"), I18n.trFor("sleepTime", "Sleep mode active until %1").arg(root.formattedSessionEnd()));
     }
 
     function playTimerSound() {
