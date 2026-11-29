@@ -497,7 +497,7 @@ PluginComponent {
     // ── Notifications / sounds / media ──────────────────────────────
     function sendNotification(title, body) {
         const esc = s => String(s).replace(/'/g, "'\\''");
-        Quickshell.execDetached(["sh", "-c", "notify-send '" + esc(title) + "' '" + esc(body) + "' -u normal"]);
+        Quickshell.execDetached(["sh", "-c", "dms notify '" + esc(title) + "' '" + esc(body) + "'"]);
     }
 
     function notifyStart() {

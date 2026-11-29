@@ -2,7 +2,7 @@
 
 Sleep Time is a scheduled wind-down mode plugin for DankMaterialShell.
 
-- Plugin id: `sleepTime` (author: johannes, version 1.1.0, MIT)
+- Plugin id: `sleepTime` (author: johannes, version 1.1.1, MIT)
 - Surfaces: `daemon` **and** `widget`, both backed by `SleepTimeWidget.qml`
   (same dual-surface pattern as `takeABreak`)
 - Design and coding follow the DMS Ketchup (kp) plugin; the time picker adapts the DankTimeInput dial
