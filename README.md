@@ -6,6 +6,10 @@ sleep quote and the session's end time — no countdown, no distractions.
 
 Extending your awake time is deliberately high-friction.
 
+![Fullscreen sleep overlay](screenshots/overlay.png)
+
+![Extend awake time picker with hold-to-confirm](screenshots/extend-picker.png)
+
 ## Extending awake time
 
 - The overlay's **Extend awake time** button opens a duration picker with
