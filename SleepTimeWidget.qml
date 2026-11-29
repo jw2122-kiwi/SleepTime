@@ -111,9 +111,9 @@ PluginComponent {
         const path = root.phraseFilePath(root.phraseCandidates[root.phraseCandidateIndex]);
         // Proc.runCommand keys callbacks by id, so a shared id makes the two
         // bar instances overwrite each other and only one loads phrases.
-        Proc.runCommand("sleepTime.readPhrases." + root.instanceId, ["sh", "-c",
-            "cat \"" + path + "\" 2>/dev/null || true"
-        ], (stdout) => {
+        // Direct argv, no shell — a missing file yields empty stdout and the
+        // candidate chain falls through to the next language.
+        Proc.runCommand("sleepTime.readPhrases." + root.instanceId, ["cat", path], (stdout) => {
             let ok = false;
             const content = (stdout || "").trim();
             if (content) {
@@ -786,32 +786,32 @@ PluginComponent {
 
                 Item {
                     width: parent.width
-                    height: 180
+                    height: Theme.fontSizeDisplay * 5
 
                     Rectangle {
-                        width: 180
-                        height: 180
-                        radius: 90
+                        width: Theme.fontSizeDisplay * 5
+                        height: Theme.fontSizeDisplay * 5
+                        radius: width / 2
                         anchors.centerIn: parent
                         color: "transparent"
-                        border.width: 8
+                        border.width: Theme.spacingS
                         border.color: Qt.rgba(root.pillColor.r, root.pillColor.g, root.pillColor.b, 0.2)
 
                         Canvas {
                             id: progressCanvas
-                            width: parent.width - 16
-                            height: parent.height - 16
+                            width: parent.width - Theme.spacingL * 2
+                            height: parent.height - Theme.spacingL * 2
                             anchors.centerIn: parent
 
                             onPaint: {
                                 var ctx = getContext("2d");
                                 ctx.clearRect(0, 0, width, height);
-                                ctx.lineWidth = 8;
+                                ctx.lineWidth = Theme.spacingS;
                                 ctx.strokeStyle = root.pillColor;
                                 ctx.beginPath();
                                 const centerX = width / 2;
                                 const centerY = height / 2;
-                                const radius = (width - 8) / 2;
+                                const radius = (width - Theme.spacingS) / 2;
                                 const startAngle = -Math.PI / 2;
                                 const progress = gSessionActive.value ? root.sessionProgressRemaining : 1;
                                 const endAngle = startAngle + (2 * Math.PI * progress);

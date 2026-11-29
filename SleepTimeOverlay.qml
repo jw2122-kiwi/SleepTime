@@ -213,7 +213,7 @@ Item {
 
                     DCommon.DIcon {
                         name: rootOverlay.currentIcon
-                        size: 80
+                        size: Math.round(Theme.iconSizeLarge * 2.5)
                         color: Theme.primary
                         anchors.horizontalCenter: parent.horizontalCenter
                     }
@@ -237,9 +237,9 @@ Item {
                     }
 
                     Rectangle {
-                        width: 240
-                        height: 8
-                        radius: 4
+                        width: Theme.fontSizeLarge * 15
+                        height: Theme.spacingS
+                        radius: height / 2
                         color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.85)
                         clip: true
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -247,7 +247,7 @@ Item {
                         Rectangle {
                             width: parent.width * (pluginRoot ? pluginRoot.sessionProgressRemaining : 0)
                             height: parent.height
-                            radius: 4
+                            radius: height / 2
                             color: Theme.primary
                             Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                         }
@@ -370,16 +370,16 @@ Item {
 
                     Rectangle {
                         visible: rootOverlay.holdActive
-                        width: 280
-                        height: 8
-                        radius: 4
+                        width: Theme.fontSizeXXLarge * 10
+                        height: Theme.spacingS
+                        radius: height / 2
                         color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.85)
                         anchors.horizontalCenter: parent.horizontalCenter
 
                         Rectangle {
                             width: parent.width * rootOverlay.holdProgress
                             height: parent.height
-                            radius: 4
+                            radius: height / 2
                             color: Theme.primary
                             Behavior on width { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
                         }
@@ -410,8 +410,8 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottomMargin: Theme.spacingXL
-                    width: extendActionText.width + 40
-                    height: extendActionText.height + 40
+                    width: extendActionText.width + Theme.spacingXL * 2
+                    height: extendActionText.height + Theme.spacingXL * 2
                     visible: !rootOverlay.pickerOpen
                              && (pluginRoot ? pluginRoot.allowSnooze : true)
                              && rootOverlay.extensionAvailable
@@ -448,8 +448,8 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottomMargin: Theme.spacingXL
-                    width: cancelActionText.width + 40
-                    height: cancelActionText.height + 40
+                    width: cancelActionText.width + Theme.spacingXL * 2
+                    height: cancelActionText.height + Theme.spacingXL * 2
                     visible: rootOverlay.pickerOpen
                     cursorShape: Qt.PointingHandCursor
                     hoverEnabled: true

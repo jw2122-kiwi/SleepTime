@@ -236,7 +236,7 @@ PluginSettings {
                 delegate: Rectangle {
                     required property var modelData
                     width: parent.width
-                    height: 52
+                    height: Theme.fontSizeXXLarge + Theme.spacingXL
                     radius: Theme.cornerRadius
                     color: rowArea.containsMouse ? Theme.withAlpha(Theme.primary, 0.08) : Theme.surfaceContainerHighest
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -742,9 +742,9 @@ PluginSettings {
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool on: dayChips.days.includes(modelData.d)
-                    width: chipText.implicitWidth + 22
-                    height: 36
-                    radius: 18
+                    width: chipText.implicitWidth + Theme.spacingL + Theme.spacingXS
+                    height: Theme.iconSizeLarge + Theme.spacingXS
+                    radius: height / 2
                     color: on ? Theme.primary : Theme.surfaceContainerHighest
                     Behavior on color { ColorAnimation { duration: 150 } }
 
