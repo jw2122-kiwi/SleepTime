@@ -174,7 +174,10 @@ minute boundary.
   built-in plugin-translation loading (`I18n.trFor`); an explicit language
   loads `translations/<lang>.json` through `Quickshell.Io.FileView` so the
   quote language can differ from the system language
-- Statistics: Today / This Week / Total tiles + Last-7-nights chart + Reset
+- Statistics: tiles for nights ended today / in the last 7 days / in the last
+  400 days plus a per-day chart of the last 7 days. A night is booked only when
+  a session reaches its scheduled end (`endSession(true)`); early ends are not
+  counted, and an overnight window is booked on the morning it ends
 - Times persist in `plugin_settings.json` (pluginData); nights/reminders and
   the once-per-day extension markers in
   `~/.local/state/DankMaterialShell/plugins/sleepTime_state.json`

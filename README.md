@@ -35,7 +35,8 @@ Extending your awake time is deliberately high-friction.
 - Per-day schedule (Mon–Sun chips) and a pre-bed reminder (default 15 min before)
 - Optional Do-Not-Disturb during the session, media pause whenever the
   overlay appears, start/end sounds and notifications
-- Statistics: nights logged, last-7-nights chart
+- Statistics: nights that ran to their scheduled end (today / last 7 days /
+  last 400 days) plus a per-day chart; early ends do not count
 - Quotes and UI in English, German, Spanish and French
 - IPC interface for scripting
 

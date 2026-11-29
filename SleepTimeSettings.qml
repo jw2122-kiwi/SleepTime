@@ -503,6 +503,14 @@ PluginSettings {
             icon: "bar_chart"
         }
 
+        StyledText {
+            width: parent.width
+            text: I18n.trFor("sleepTime", "Counts each sleep session that runs to its scheduled end. Ending early does not count, and an overnight window is booked on the morning it ends.")
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.surfaceVariantText
+            wrapMode: Text.WordWrap
+        }
+
         Column {
             width: parent.width - Theme.spacingM * 2
             x: Theme.spacingM
@@ -514,7 +522,7 @@ PluginSettings {
 
                 InfoTile {
                     width: (parent.width - parent.spacing) / 2
-                    label: I18n.trFor("sleepTime", "Today")
+                    label: I18n.trFor("sleepTime", "Ended today")
                     value: root.stats.today + " " + I18n.trFor("sleepTime", "nights")
                     iconName: "today"
                     accentColor: Theme.primary
@@ -522,7 +530,7 @@ PluginSettings {
 
                 InfoTile {
                     width: (parent.width - parent.spacing) / 2
-                    label: I18n.trFor("sleepTime", "This Week")
+                    label: I18n.trFor("sleepTime", "Last 7 days")
                     value: root.stats.week + " " + I18n.trFor("sleepTime", "nights")
                     iconName: "date_range"
                     accentColor: Theme.info
@@ -535,8 +543,8 @@ PluginSettings {
 
                 InfoTile {
                     width: (parent.width - parent.spacing) / 2
-                    label: I18n.trFor("sleepTime", "Total (365 days)")
-                    value: String(root.stats.total)
+                    label: I18n.trFor("sleepTime", "Last 400 days")
+                    value: root.stats.total + " " + I18n.trFor("sleepTime", "nights")
                     iconName: "analytics"
                     accentColor: Theme.success
                 }
@@ -551,7 +559,7 @@ PluginSettings {
             }
 
             StyledText {
-                text: I18n.trFor("sleepTime", "Last 7 nights")
+                text: I18n.trFor("sleepTime", "Nights per day, last 7 days")
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.Medium
                 color: Theme.surfaceVariantText
