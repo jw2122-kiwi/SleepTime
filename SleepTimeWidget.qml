@@ -109,38 +109,57 @@ PluginComponent {
             return;
         }
         const path = root.phraseFilePath(root.phraseCandidates[root.phraseCandidateIndex]);
-        // Proc.runCommand keys callbacks by id, so a shared id makes the two
-        // bar instances overwrite each other and only one loads phrases.
-        // Direct argv, no shell — a missing file yields empty stdout and the
-        // candidate chain falls through to the next language.
-        Proc.runCommand("sleepTime.readPhrases." + root.instanceId, ["cat", path], (stdout) => {
-            let ok = false;
-            const content = (stdout || "").trim();
+        if (path === "") {
+            root.phraseNextCandidate();
+            return;
+        }
+        // Setting the same path twice does not re-emit loaded — re-parse the
+        // cached text instead so re-selecting a language still works
+        if (phraseFile.path === path)
+            root.phraseParse();
+        else
+            phraseFile.path = path;
+    }
+
+    function phraseParse() {
+        let ok = false;
+        try {
+            const content = phraseFile.text().trim();
             if (content) {
-                try {
-                    const table = JSON.parse(content);
-                    const tips = [];
-                    // Walk the canonical tip keys only — the tips section
-                    // also carries UI strings that must not surface as quotes
-                    for (let i = 0; i < root.sleepTips.length; i++) {
-                        const t = table && table.tips ? table.tips[root.sleepTips[i]] : "";
-                        if (t && t !== "")
-                            tips.push(t);
-                    }
-                    if (tips.length > 0) {
-                        root.phraseTips = tips;
-                        ok = true;
-                        console.info("[sleep-time] phrases loaded from", path, "count=", tips.length);
-                    }
-                } catch (e) {
-                    console.warn("[sleep-time] bad phrase translations", path, e.message);
+                const table = JSON.parse(content);
+                const tips = [];
+                // Walk the canonical tip keys only — the tips section
+                // also carries UI strings that must not surface as quotes
+                for (let i = 0; i < root.sleepTips.length; i++) {
+                    const t = table && table.tips ? table.tips[root.sleepTips[i]] : "";
+                    if (t && t !== "")
+                        tips.push(t);
+                }
+                if (tips.length > 0) {
+                    root.phraseTips = tips;
+                    ok = true;
+                    console.info("[sleep-time] phrases loaded from", phraseFile.path, "count=", tips.length);
                 }
             }
-            if (!ok) {
-                root.phraseCandidateIndex++;
-                root.phraseLoadCandidate();
-            }
-        });
+        } catch (e) {
+            console.warn("[sleep-time] bad phrase translations", phraseFile.path, e.message);
+        }
+        if (!ok)
+            root.phraseNextCandidate();
+    }
+
+    function phraseNextCandidate() {
+        root.phraseCandidateIndex++;
+        root.phraseLoadCandidate();
+    }
+
+    FileView {
+        id: phraseFile
+        watchChanges: false
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.phraseParse()
+        onLoadFailed: (error) => root.phraseNextCandidate()
     }
 
     function loadPhrases() {
@@ -271,6 +290,26 @@ PluginComponent {
             sessionDay = nowMinute >= s ? now.getDay() : (now.getDay() + 6) % 7;
         }
         return root.activeDaysList.includes(sessionDay);
+    }
+
+    // Day key of the window now belongs to (overnight windows belong to the
+    // day they started) — used for the once-per-window dismissal marker
+    function windowStartDayKey(now, nowMinute) {
+        const s = root.startTimeMinutes;
+        const e = root.endTimeMinutes;
+        let day = now;
+        if (e <= s && nowMinute < s)
+            day = new Date(now.getTime() - 86400000);
+        return root.formatDateKey(day);
+    }
+
+    // Ending the session early dismisses the current window: the tick must
+    // not auto-start it again a minute later.
+    function windowDismissed(now, nowMinute) {
+        if (!pluginService)
+            return false;
+        return pluginService.loadPluginState(root.statePluginId,
+            "dismissed-" + root.windowStartDayKey(now, nowMinute), false);
     }
 
     function nextWindowMinutesUntil(now, nowMinute) {
@@ -418,11 +457,13 @@ PluginComponent {
         const nowMinute = now.getHours() * 60 + now.getMinutes();
         const booting = nowMs < root.bootSuppressUntil;
 
-        // Scheduled session start (skipped in the final minute before end)
+        // Scheduled session start (skipped in the final minute before end,
+        // and while the user has dismissed this window by ending early)
         if (!gSessionActive.value
                 && root.inWindow(nowMinute)
                 && root.sessionDayEnabled(now, nowMinute)
-                && root.minutesUntilEnd(nowMinute) >= 2) {
+                && root.minutesUntilEnd(nowMinute) >= 2
+                && !root.windowDismissed(now, nowMinute)) {
             root.startSession(false, booting);
         }
 
@@ -487,6 +528,17 @@ PluginComponent {
             return;
         if (root.autoSetDND)
             SessionData.setDoNotDisturb(false);
+        // Early end inside the window dismisses it — the next tick would
+        // otherwise auto-start the session again within a minute
+        if (!natural && pluginService) {
+            const now = new Date();
+            const nowMinute = now.getHours() * 60 + now.getMinutes();
+            if (root.inWindow(nowMinute)) {
+                pluginService.savePluginState(root.statePluginId,
+                    "dismissed-" + root.windowStartDayKey(now, nowMinute), true);
+                console.info("[sleep-time] window dismissed; auto-start paused until the next window");
+            }
+        }
         gSessionActive.set(false);
         gSnoozeUntilMs.set(0);
         gOverlayVisible.set(false);
@@ -837,7 +889,7 @@ PluginComponent {
 
                             DCommon.DIcon {
                                 name: root.pillIcon
-                                size: 44
+                                size: Theme.iconSizeLarge + Theme.spacingM
                                 color: root.pillColor
                                 anchors.horizontalCenter: parent.horizontalCenter
                             }

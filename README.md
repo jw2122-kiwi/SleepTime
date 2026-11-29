@@ -54,7 +54,7 @@ its pill in a bar.
 dms ipc call sleepTime status   # idle/active/snoozed + whether today's extension is used
 dms ipc call sleepTime start    # manual session until the next end time
 dms ipc call sleepTime snooze   # extends by the snooze-minutes setting; same once-per-day limit
-dms ipc call sleepTime stop     # end the session early (not counted as a night)
+dms ipc call sleepTime stop     # end the session early (not counted as a night; the auto-start stays off until the next window)
 dms ipc call sleepTime toggle   # start/stop
 ```
 

@@ -1,6 +1,4 @@
 module dms.common
-DankSliderPlus 1.0 DankSliderPlus.qml
 InfoTile 1.0 InfoTile.qml
 SectionTitle 1.0 SectionTitle.qml
 SettingsCard 1.0 SettingsCard.qml
-SliderSettingPlus 1.0 SliderSettingPlus.qml

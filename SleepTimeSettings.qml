@@ -352,7 +352,7 @@ PluginSettings {
                 defaultValue: true
             }
 
-            SliderSettingPlus {
+            SliderSetting {
                 settingKey: "snoozeMinutes"
                 label: I18n.trFor("sleepTime", "Snooze duration")
                 description: I18n.trFor("sleepTime", "Duration used when extending via IPC; the overlay picker always offers 5–60 min")
@@ -360,8 +360,6 @@ PluginSettings {
                 minimum: 1
                 maximum: 15
                 unit: "m"
-                leftLabel: "1m"
-                rightLabel: "15m"
             }
 
             ToggleSetting {
@@ -452,7 +450,7 @@ PluginSettings {
                 defaultValue: true
             }
 
-            SliderSettingPlus {
+            SliderSetting {
                 settingKey: "preBedReminderMinutes"
                 label: I18n.trFor("sleepTime", "Reminder lead time")
                 description: I18n.trFor("sleepTime", "Minutes before the window starts")
@@ -460,8 +458,6 @@ PluginSettings {
                 minimum: 5
                 maximum: 60
                 unit: "m"
-                leftLabel: "5m"
-                rightLabel: "60m"
             }
         }
     }
@@ -567,7 +563,7 @@ PluginSettings {
 
                             Item {
                                 width: parent.width
-                                height: 40
+                                height: Theme.iconSizeLarge + Theme.spacingS
 
                                 Rectangle {
                                     width: parent.width
@@ -627,7 +623,7 @@ PluginSettings {
                     backgroundColor: Theme.surfaceContainerHigh
                     textColor: Theme.surfaceText
                     width: (parent.width - parent.spacing) / 2
-                    buttonHeight: 32
+                    buttonHeight: Theme.iconSizeLarge
                     onClicked: root.refreshStats()
                 }
 
@@ -637,7 +633,7 @@ PluginSettings {
                     backgroundColor: Theme.withAlpha(Theme.error, 0.15)
                     textColor: Theme.error
                     width: (parent.width - parent.spacing) / 2
-                    buttonHeight: 32
+                    buttonHeight: Theme.iconSizeLarge
                     onClicked: root.resetStats()
                 }
             }

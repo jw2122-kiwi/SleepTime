@@ -2,7 +2,7 @@
 
 Sleep Time is a scheduled wind-down mode plugin for DankMaterialShell.
 
-- Plugin id: `sleepTime` (author: johannes, version 1.3.0, MIT)
+- Plugin id: `sleepTime` (author: johannes, version 1.4.0, MIT)
 - Surfaces: `daemon` **and** `widget`, both backed by `SleepTimeWidget.qml`
   (same dual-surface pattern as `takeABreak`)
 - Design and coding follow the DMS Ketchup (kp) plugin; the time picker adapts the DankTimeInput dial
@@ -71,6 +71,10 @@ ownership election prevents a double engine tick. This is required because a
 - Overnight windows (end <= start, e.g. 21:00 → 07:00) are supported
 - A window belongs to the **day it starts**; the active-days setting gates the
   session start only — a running session always runs to its end time
+- Ending a session early **inside** the window writes a
+  `dismissed-<windowStartDay>` marker to the plugin state; the tick skips the
+  auto-start while it is set, so the overlay does not come back a minute
+  later. Manual starts are never blocked — only the scheduled one
 - start == end disables the window (settings show a warning)
 - Manual start (popout/IPC) runs "now → next end time" regardless of window
 
@@ -177,5 +181,5 @@ today" once the day's extension is used.
 dms ipc call sleepTime status
 dms ipc call sleepTime start     # overlay appears
 dms ipc call sleepTime snooze    # hides overlay snoozeMinutes min; once per day, like the picker
-dms ipc call sleepTime stop
+dms ipc call sleepTime stop     # end early; also suppresses the auto-start until the next window
 ```

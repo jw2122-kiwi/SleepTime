@@ -274,7 +274,7 @@ Item {
                     id: pickerColumn
                     anchors.centerIn: parent
                     visible: rootOverlay.pickerOpen
-                    width: Math.min(safeArea.width - Theme.spacingXL * 2, 460)
+                    width: Math.min(safeArea.width - Theme.spacingXL * 2, Theme.fontSizeXXLarge * 16 + Theme.spacingL)
                     spacing: Theme.spacingL
 
                     StyledText {
@@ -311,7 +311,7 @@ Item {
                                 readonly property bool isHoldTarget: rootOverlay.holdActive && rootOverlay.holdSource === "mouse" && isSelected
 
                                 width: (durationRow.width - durationRow.spacing * (rootOverlay.extendOptions.length - 1)) / rootOverlay.extendOptions.length
-                                height: 56
+                                height: Theme.fontSizeXXLarge * 2
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
 
@@ -434,7 +434,7 @@ Item {
                 StyledText {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: Theme.spacingXL + 10
+                    anchors.bottomMargin: Theme.spacingXL + Theme.spacingS
                     visible: !rootOverlay.pickerOpen
                              && (pluginRoot ? pluginRoot.allowSnooze : true)
                              && !rootOverlay.extensionAvailable
@@ -478,18 +478,16 @@ Item {
                         if (!onThisScreen) return;
                         let edgeMatch = (edge === "top" && cfg.position === 0) || (edge === "bottom" && cfg.position === 1) || (edge === "left" && cfg.position === 2) || (edge === "right" && cfg.position === 3);
                         if (edgeMatch) {
-                            let thickness = SettingsData.frameEnabled ? SettingsData.frameBarSize : Math.max(20, 26 + (cfg.innerPadding ?? 4) * 0.6) + (cfg.innerPadding ?? 4) + 4 + (cfg.spacing ?? 4) + ((typeof Theme !== "undefined" && Theme.isConnectedEffect) ? 0 : (cfg.bottomGap ?? 0));
+                            // Estimate of the bar's thickness (kp pattern): the
+                            // exact value is not exposed per bar config
+                            let thickness = SettingsData.frameEnabled ? SettingsData.frameBarSize : Math.max(20, 26 + (cfg.innerPadding ?? 4) * 0.6) + (cfg.innerPadding ?? 4) + Theme.spacingXS + (cfg.spacing ?? 4) + ((typeof Theme !== "undefined" && Theme.isConnectedEffect) ? 0 : (cfg.bottomGap ?? 0));
                             offset = Math.max(offset, thickness);
                         }
                     });
                 }
-                if (SettingsData.dockEnabled && modelData === Quickshell.screens[0]) {
-                    let edgeMatch = (edge === "top" && SettingsData.dockPosition === 0) || (edge === "bottom" && SettingsData.dockPosition === 1) || (edge === "left" && SettingsData.dockPosition === 2) || (edge === "right" && SettingsData.dockPosition === 3);
-                    if (edgeMatch) {
-                        let thickness = (SettingsData.dockIconSize ?? 40) + (SettingsData.dockSpacing ?? 4) * 2 + (SettingsData.dockBorderEnabled ? (SettingsData.dockBorderThickness ?? 1) : 0) * 2 + (SettingsData.dockBottomGap ?? 0) + ((typeof Theme !== "undefined" && Theme.isConnectedEffect) ? 0 : (SettingsData.dockMargin ?? 0)) + 8;
-                        offset = Math.max(offset, thickness);
-                    }
-                }
+                // No dock handling: this overlay sits on the Overlay layer
+                // above the dock (exclusionMode Ignore), so the dock never
+                // clips the content.
                 return offset;
             }
 
@@ -497,8 +495,6 @@ Item {
                 target: (typeof SettingsData !== "undefined") ? SettingsData : null
                 ignoreUnknownSignals: true
                 function onBarConfigsChanged() { safeArea._refreshTrigger++; }
-                function onDockEnabledChanged() { safeArea._refreshTrigger++; }
-                function onDockPositionChanged() { safeArea._refreshTrigger++; }
             }
         }
     }

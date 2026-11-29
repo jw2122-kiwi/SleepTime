@@ -24,7 +24,7 @@ Popup {
     signal timePicked(int hour24, int minute)
 
     // Dial geometry / animation state
-    readonly property int dialSize: 264
+    readonly property real dialSize: Theme.spacingXL * 11
     property real dialAngle: -90
     property bool animateDial: true
     property int dialRevision: 0
@@ -32,7 +32,7 @@ Popup {
     property string typedBuffer: ""
     property string editMode: "hour"
 
-    width: 340
+    width: root.dialSize + Theme.spacingXL * 3
     height: dialColumn.implicitHeight + padding * 2
     padding: Theme.spacingL
     modal: true
@@ -644,8 +644,8 @@ Popup {
                     TextInput {
                         id: centerInput
                         anchors.centerIn: parent
-                        width: Math.max(measurer.implicitWidth + 6, 24)
-                        height: 56
+                        width: Math.max(measurer.implicitWidth + Theme.spacingXS + Theme.spacingXS, Theme.iconSize)
+                        height: Theme.fontSizeXXLarge * 2
                         horizontalAlignment: TextInput.AlignHCenter
                         verticalAlignment: TextInput.AlignVCenter
                         font.pixelSize: activeFocus ? Theme.fontSizeXXLarge : Theme.fontSizeDisplay
