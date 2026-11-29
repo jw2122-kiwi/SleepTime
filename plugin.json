@@ -2,19 +2,15 @@
     "id": "sleepTime",
     "name": "Sleep Time",
     "description": "Scheduled wind-down mode with a fullscreen sleep overlay, quotes, and snooze",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "license": "MIT",
     "author": "johannes",
     "icon": "bedtime",
-    "type": [
-        "daemon",
-        "widget"
-    ],
+    "type": "composite",
     "components": {
         "daemon": "./SleepTimeWidget.qml",
         "widget": "./SleepTimeWidget.qml"
     },
-    "component": "./SleepTimeWidget.qml",
     "capabilities": [
         "dankbar-widget",
         "ipc"
@@ -24,5 +20,5 @@
         "settings_read",
         "settings_write"
     ],
-    "requires_dms": ">=1.6.0"
+    "requires_dms": ">=2.0.0"
 }

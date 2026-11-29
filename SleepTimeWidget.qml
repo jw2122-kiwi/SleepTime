@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import qs.Modules.Plugins
 import "."
 
@@ -69,6 +70,88 @@ PluginComponent {
         "Sweet dreams are made of quiet rooms."
     ]
 
+    // ── Phrase language ─────────────────────────────────────────────
+    // "system" keeps the original behavior: sleepTips keys translated
+    // through I18n.trFor. An explicit language loads the matching
+    // translations/<lang>.json table so the quote language can differ
+    // from the system language (kp pattern).
+    property string phraseLanguage: pluginData.phraseLanguage ?? "system"
+    property var phraseTips: []
+    property var phraseCandidates: []
+    property int phraseCandidateIndex: 0
+
+    onPhraseLanguageChanged: root.loadPhrases()
+
+    readonly property var activeTips: {
+        if (root.phraseLanguage !== "system" && root.phraseTips.length > 0)
+            return root.phraseTips;
+        return root.sleepTips;
+    }
+
+    function translateTip(tip) {
+        if (root.phraseLanguage === "system") {
+            const t = I18n.trFor("sleepTime", tip, "tips");
+            return t !== "" ? t : tip;
+        }
+        return tip;
+    }
+
+    function phraseFilePath(lang) {
+        const dir = pluginService ? pluginService.getPluginPath(root.statePluginId) : "";
+        if (!dir)
+            return "";
+        return dir + "/translations/" + lang + ".json";
+    }
+
+    function phraseLoadCandidate() {
+        if (root.phraseCandidateIndex >= root.phraseCandidates.length) {
+            console.warn("[sleep-time] no phrase translations found for", root.phraseLanguage);
+            return;
+        }
+        const path = root.phraseFilePath(root.phraseCandidates[root.phraseCandidateIndex]);
+        // Proc.runCommand keys callbacks by id, so a shared id makes the two
+        // bar instances overwrite each other and only one loads phrases.
+        Proc.runCommand("sleepTime.readPhrases." + root.instanceId, ["sh", "-c",
+            "cat \"" + path + "\" 2>/dev/null || true"
+        ], (stdout) => {
+            let ok = false;
+            const content = (stdout || "").trim();
+            if (content) {
+                try {
+                    const table = JSON.parse(content);
+                    const tips = [];
+                    // Walk the canonical tip keys only — the tips section
+                    // also carries UI strings that must not surface as quotes
+                    for (let i = 0; i < root.sleepTips.length; i++) {
+                        const t = table && table.tips ? table.tips[root.sleepTips[i]] : "";
+                        if (t && t !== "")
+                            tips.push(t);
+                    }
+                    if (tips.length > 0) {
+                        root.phraseTips = tips;
+                        ok = true;
+                        console.info("[sleep-time] phrases loaded from", path, "count=", tips.length);
+                    }
+                } catch (e) {
+                    console.warn("[sleep-time] bad phrase translations", path, e.message);
+                }
+            }
+            if (!ok) {
+                root.phraseCandidateIndex++;
+                root.phraseLoadCandidate();
+            }
+        });
+    }
+
+    function loadPhrases() {
+        root.phraseTips = [];
+        root.phraseCandidateIndex = 0;
+        if (!pluginService || root.phraseLanguage === "system")
+            return;
+        root.phraseCandidates = [root.phraseLanguage, "en"];
+        root.phraseLoadCandidate();
+    }
+
     // ── Shared cross-instance state ─────────────────────────────────
     PluginGlobalVar {
         id: gSessionActive
@@ -110,12 +193,6 @@ PluginComponent {
         id: gOwnerId
         varName: "ownerId"
         defaultValue: ""
-    }
-
-    PluginGlobalVar {
-        id: gHeartbeatMs
-        varName: "heartbeatMs"
-        defaultValue: 0
     }
 
     property string instanceId: Math.random().toString(36).substring(2)
@@ -256,19 +333,18 @@ PluginComponent {
         // every setting silently falls back to its default.
         root.loadPluginData();
         root.bootSuppressUntil = Date.now() + 20000;
+        bootSuppressTimer.restart();
         root.is12Hour = root.computeIs12Hour();
         root.refreshExtensionUsedToday();
+        root.loadPhrases();
         if (!gOwnerId.value)
             gOwnerId.set(root.instanceId);
     }
 
     Component.onDestruction: {
-        // Release ownership immediately so a surviving instance can take over
-        // without waiting for the 5 s heartbeat to go stale.
-        if (gOwnerId.value === root.instanceId) {
+        // Release ownership immediately so a surviving instance takes over.
+        if (gOwnerId.value === root.instanceId)
             gOwnerId.set("");
-            gHeartbeatMs.set(0);
-        }
     }
 
     onPluginServiceChanged: {
@@ -278,16 +354,28 @@ PluginComponent {
         // so settings loaded before pluginService existed need a refresh.
         root.loadPluginData();
         root.refreshExtensionUsedToday();
+        root.loadPhrases();
         if (!gOwnerId.value)
             gOwnerId.set(root.instanceId);
     }
 
+    // Engine clock: minute precision while idle, second precision while a
+    // session is active (overlay, snooze countdown, exact end and expiry).
+    // A permanent 1 s timer would re-evaluate every PluginGlobalVar in every
+    // plugin once per second, 24/7 — so it only ticks fast when needed.
+    // SystemClock has no ticked signal here; `date` is notified per tick.
+    SystemClock {
+        precision: gSessionActive.value ? SystemClock.Seconds : SystemClock.Minutes
+        onDateChanged: root.tick()
+    }
+
+    // One-shot just after boot suppression ends: with minute ticks the
+    // overlay would otherwise wait for the next minute boundary.
     Timer {
-        id: tickTimer
-        interval: 1000
-        repeat: true
-        running: true
-        onTriggered: root.tick()
+        id: bootSuppressTimer
+        interval: 21000
+        repeat: false
+        onTriggered: root.updateOverlayState()
     }
 
     onSessionLockedChanged: root.updateOverlayState()
@@ -323,16 +411,8 @@ PluginComponent {
             gOwnerId.set(root.instanceId);
         }
 
-        if (gOwnerId.value === root.instanceId) {
-            gHeartbeatMs.set(nowMs);
-        } else {
-            // Owner heartbeat stale (widget removed / shell hiccup) — take over.
-            if (gHeartbeatMs.value > 0 && nowMs - gHeartbeatMs.value > 5000) {
-                gOwnerId.set(root.instanceId);
-                gHeartbeatMs.set(nowMs);
-            }
+        if (gOwnerId.value !== root.instanceId)
             return;
-        }
 
         const now = new Date();
         const nowMinute = now.getHours() * 60 + now.getMinutes();
@@ -396,7 +476,7 @@ PluginComponent {
         if (root.pauseMedia)
             root.pauseMediaPlayers();
         if (!(suppressFeedback ?? false)) {
-            root.playTimerSound("start");
+            root.playTimerSound();
             root.notifyStart();
         }
         console.info("[sleep-time] session started", "manual=", manual, "until=", new Date(gSessionEndAtMs.value).toLocaleTimeString());
@@ -412,7 +492,7 @@ PluginComponent {
         gOverlayVisible.set(false);
         if (natural) {
             root.logNight();
-            root.playTimerSound("end");
+            root.playTimerSound();
             if (root.notifyOnStartEnd && !SessionData.doNotDisturb)
                 root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Good morning — sleep session complete."));
         }
@@ -501,8 +581,7 @@ PluginComponent {
 
     // ── Notifications / sounds / media ──────────────────────────────
     function sendNotification(title, body) {
-        const esc = s => String(s).replace(/'/g, "'\\''");
-        Quickshell.execDetached(["sh", "-c", "dms notify '" + esc(title) + "' '" + esc(body) + "'"]);
+        Quickshell.execDetached(["dms", "notify", title, body]);
     }
 
     function notifyStart() {
@@ -511,17 +590,11 @@ PluginComponent {
         root.sendNotification("Sleep Time", I18n.trFor("sleepTime", "Sleep mode active until %1").arg(root.formattedSessionEnd()));
     }
 
-    function playTimerSound(kind) {
+    function playTimerSound() {
         if (!root.soundsEnabled)
             return;
-        const soundUrl = "file:///usr/share/sounds/freedesktop/stereo/message.oga";
-        const localPath = soundUrl.startsWith("file://") ? soundUrl.substring(7) : soundUrl;
-        const escapedPath = localPath.replace(/'/g, "'\\''");
-        Quickshell.execDetached([
-            "sh",
-            "-c",
-            "for player in pw-play paplay aplay ffplay play; do if command -v \"$player\" >/dev/null 2>&1; then \"$player\" '" + escapedPath + "' >/dev/null 2>&1; break; fi; done"
-        ]);
+        // DMS built-in — no external players or sound-theme files needed
+        AudioService.playNormalNotificationSound();
     }
 
     function pauseMediaPlayers() {
@@ -647,7 +720,7 @@ PluginComponent {
         Row {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DCommon.DIcon {
                 name: root.pillIcon
                 size: Theme.barIconSize(root.barThickness)
                 color: root.pillColor
@@ -668,7 +741,7 @@ PluginComponent {
         Column {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DCommon.DIcon {
                 name: root.pillIcon
                 size: Theme.barIconSize(root.barThickness)
                 color: root.pillColor
@@ -762,7 +835,7 @@ PluginComponent {
                             anchors.centerIn: parent
                             spacing: Theme.spacingXS
 
-                            DankIcon {
+                            DCommon.DIcon {
                                 name: root.pillIcon
                                 size: 44
                                 color: root.pillColor
@@ -778,7 +851,7 @@ PluginComponent {
                                         return root.formattedSessionEnd();
                                     return root.windowText;
                                 }
-                                font.pixelSize: 24
+                                font.pixelSize: Theme.fontSizeXLarge
                                 font.weight: Font.Bold
                                 color: root.pillColor
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -805,7 +878,7 @@ PluginComponent {
                     spacing: Theme.spacingS
                     width: parent.width
 
-                    DankButton {
+                    DCommon.DButton {
                         visible: !gSessionActive.value
                         width: parent.width
                         text: I18n.trFor("sleepTime", "Start now")
@@ -820,7 +893,7 @@ PluginComponent {
                     // is not an extension of awake time. Extending awake time
                     // is only possible from the overlay's hold-to-confirm
                     // picker — there is deliberately no instant path here.
-                    DankButton {
+                    DCommon.DButton {
                         visible: gSessionActive.value && root.isSnoozed
                         width: (parent.width - parent.spacing) / 2
                         text: I18n.trFor("sleepTime", "Return now")
@@ -830,7 +903,7 @@ PluginComponent {
                         onClicked: root.cancelSnooze()
                     }
 
-                    DankButton {
+                    DCommon.DButton {
                         visible: gSessionActive.value
                         width: (gSessionActive.value && root.isSnoozed) ? (parent.width - parent.spacing) / 2 : parent.width
                         text: I18n.trFor("sleepTime", "End session")
@@ -856,7 +929,7 @@ PluginComponent {
                         Row {
                             spacing: Theme.spacingM
 
-                            DankIcon {
+                            DCommon.DIcon {
                                 name: "schedule"
                                 size: Theme.iconSize
                                 color: Theme.primary

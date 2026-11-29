@@ -2,7 +2,7 @@
 
 Sleep Time is a scheduled wind-down mode plugin for DankMaterialShell.
 
-- Plugin id: `sleepTime` (author: johannes, version 1.2.0, MIT)
+- Plugin id: `sleepTime` (author: johannes, version 1.3.0, MIT)
 - Surfaces: `daemon` **and** `widget`, both backed by `SleepTimeWidget.qml`
   (same dual-surface pattern as `takeABreak`)
 - Design and coding follow the DMS Ketchup (kp) plugin; the time picker adapts the DankTimeInput dial
@@ -41,7 +41,7 @@ The manifest declares two surfaces so the engine runs whether or not the pill
 is in the bar:
 
 ```json
-"type": ["daemon", "widget"],
+"type": "composite",
 "components": { "daemon": "./SleepTimeWidget.qml", "widget": "./SleepTimeWidget.qml" }
 ```
 
@@ -59,12 +59,11 @@ ownership election prevents a double engine tick. This is required because a
   `onCompleted`, but overriding that handler from the plugin suppresses the
   base implementation, leaving `pluginData` empty and every setting on its
   default.
-- `uiTickCounter` is incremented by **every** instance on each 1 s tick (not
+- `uiTickCounter` is incremented by **every** instance on each clock tick (not
   only the owner), because the pill, snooze countdown and progress bar use it
   as a change signal; owner-only increments left them frozen.
 - `Component.onDestruction` releases `ownerId` when the destroyed instance owns
-  it, so a remaining instance (daemon or widget) takes over on the next tick
-  instead of waiting out the heartbeat.
+  it, so a remaining instance (daemon or widget) takes over on the next tick.
 
 ## Schedule model
 
@@ -81,15 +80,22 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
 
 - `sessionActive`, `sessionStartAtMs`, `sessionEndAtMs` (epoch ms — robust
   across suspend), `snoozeUntilMs`, `overlayVisible`, `isManual`
-- `ownerId` — only the owner instance runs the 1 s tick; ownership is claimed
-  on creation (daemon first, then a bar widget if present) with a 5 s
-  heartbeat, and released on destruction so a surviving instance takes over
+- `ownerId` — only the owner instance runs the engine tick; ownership is
+  claimed on creation (daemon first, then a bar widget if present) and released
+  on destruction so a surviving instance takes over
 - Manual start does **not** claim ownership; it only sets a fallback owner if
   none exists, so starting from a non-owner widget cannot steal the tick
 - Sessions do not survive a shell restart; the tick re-derives scheduled
   sessions from the window
 
-## Engine tick (1 s, owner only)
+## Engine clock and tick (owner only)
+
+The engine runs on a Quickshell `SystemClock`: **minute** precision while
+idle, **second** precision while a session is active (overlay, snooze
+countdown, exact end and expiry). A permanent 1 s timer would re-evaluate
+every `PluginGlobalVar` in every plugin once per second, 24/7 — the clock
+only ticks fast when a session needs it. A one-shot timer 21 s after load
+ends the boot suppression without waiting for the next minute boundary.
 
 1. Scheduled start: `inWindow(now) && dayEnabled && minutesUntilEnd >= 2`
 2. Natural end: `nowMs >= sessionEndAtMs` → log night, sound, notification
@@ -114,7 +120,9 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
   even during boot suppression) and when it returns after an extension
   expires; no resume (kp behavior)
 - **Notifications** respect DND at send time; reminder and start/end can be
-  toggled separately (`notifyOnStartEnd`)
+  toggled separately (`notifyOnStartEnd`). Notifications go through the DMS
+  built-in `dms notify`, sounds through `AudioService` — no external
+  dependencies
 - **Awake-time extension** (`extendSession`): sets `snoozeUntilMs`, allowed
   at most once per calendar day and once per session (see Extension limit
   above). The overlay picker (5/10/15/30/60 min) requires a 60 s hold of the
@@ -134,7 +142,7 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
 - Pill: active → bedtime icon + end time · snoozed → snooze icon + `m:ss`
   until return · idle → bedtime icon + "21:00 – 07:00"
 - Overlay: random icon from bedtime/nightlight/hotel/dark_mode/
-  self_improvement/king_bed, title, end time (monospace 120 px), progress
+  self_improvement/king_bed, title, end time (theme-scaled monospace), progress
   bar of the remaining window, subtitle "Winding down until 07:00", random
   quote; bottom **Extend awake time** button in kp's skip-action style
   (dimmed "Awake time already extended today" once the day's extension is
@@ -150,8 +158,10 @@ Cross-instance state lives in `PluginGlobalVar`s (in-memory, reactive):
   sounds, hour format
 - Schedule: active days (Mon–Sun chips, all on by default), pre-bed reminder
   toggle + lead time (5–60 min, default 15)
-- Phrases: quote language (System/en/de/es/fr) — resolved via DMS's built-in
-  plugin-translation loading (`I18n.trFor`), unlike kp's manual JSON loading
+- Phrases: quote language (System/en/de/es/fr). `system` resolves via DMS's
+  built-in plugin-translation loading (`I18n.trFor`); an explicit language
+  loads `translations/<lang>.json` (kp's cat/Proc pattern) so the quote
+  language can differ from the system language
 - Statistics: Today / This Week / Total tiles + Last-7-nights chart + Reset
 - Times persist in `plugin_settings.json` (pluginData); nights/reminders and
   the once-per-day extension markers in

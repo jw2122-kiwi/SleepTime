@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import qs.Modules.Plugins
 import "./dms-common"
 import "."
@@ -246,7 +247,7 @@ PluginSettings {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.spacingM
 
-                        DankIcon {
+                        DCommon.DIcon {
                             name: modelData.iconName
                             size: Theme.iconSize
                             color: Theme.primary
@@ -273,11 +274,11 @@ PluginSettings {
                             font.pixelSize: Theme.fontSizeLarge
                             font.weight: Font.Bold
                             color: Theme.primary
-                            font.family: "monospace"
+                            isMonospace: true
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        DankIcon {
+                        DCommon.DIcon {
                             name: "edit"
                             size: Theme.iconSize - 2
                             color: Theme.surfaceVariantText
@@ -298,7 +299,7 @@ PluginSettings {
             Row {
                 spacing: Theme.spacingS
 
-                DankIcon {
+                DCommon.DIcon {
                     name: root.startMin === root.endMin ? "warning" : "info"
                     size: Theme.iconSize - 4
                     color: root.startMin === root.endMin ? Theme.warning : Theme.surfaceVariantText
@@ -620,7 +621,7 @@ PluginSettings {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankButton {
+                DCommon.DButton {
                     text: I18n.trFor("sleepTime", "Refresh")
                     iconName: "refresh"
                     backgroundColor: Theme.surfaceContainerHigh
@@ -630,7 +631,7 @@ PluginSettings {
                     onClicked: root.refreshStats()
                 }
 
-                DankButton {
+                DCommon.DButton {
                     text: I18n.trFor("sleepTime", "Reset Stats")
                     iconName: "delete_sweep"
                     backgroundColor: Theme.withAlpha(Theme.error, 0.15)
@@ -659,7 +660,7 @@ PluginSettings {
             Row {
                 spacing: Theme.spacingM
 
-                DankIcon {
+                DCommon.DIcon {
                     name: "info"
                     size: Theme.iconSize
                     color: Theme.primary

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 
 // Fullscreen sleep overlay — one PanelWindow per screen (kp break-modal style).
 // Shows the sleep end time (no countdown), a random sleep icon and quote.
@@ -43,7 +44,7 @@ Item {
     function pickMood() {
         const icons = rootOverlay.sleepIcons;
         currentIcon = icons[Math.floor(Math.random() * icons.length)];
-        const tips = (pluginRoot && pluginRoot.sleepTips) || [];
+        const tips = (pluginRoot && pluginRoot.activeTips) || [];
         if (tips.length > 0)
             currentTip = tips[Math.floor(Math.random() * tips.length)];
     }
@@ -61,10 +62,9 @@ Item {
     }
 
     function translatedTip() {
-        if (currentTip === "")
+        if (currentTip === "" || !pluginRoot)
             return "";
-        const t = I18n.trFor("sleepTime", currentTip, "tips");
-        return t !== "" ? t : currentTip;
+        return pluginRoot.translateTip(currentTip);
     }
 
     // ── Picker / hold-to-confirm ───────────────────────────────────
@@ -152,7 +152,7 @@ Item {
         onTriggered: rootOverlay.hintText = ""
     }
 
-    Repeater {
+    Variants {
         model: Quickshell.screens
 
         delegate: PanelWindow {
@@ -211,7 +211,7 @@ Item {
                     spacing: Theme.spacingL
                     visible: !rootOverlay.pickerOpen
 
-                    DankIcon {
+                    DCommon.DIcon {
                         name: rootOverlay.currentIcon
                         size: 80
                         color: Theme.primary
@@ -220,7 +220,7 @@ Item {
 
                     StyledText {
                         text: I18n.trFor("sleepTime", "Sleep mode")
-                        font.pixelSize: Theme.fontSizeExtraLarge * 2
+                        font.pixelSize: Theme.fontSizeXXLarge * 2
                         font.weight: Font.Bold
                         color: Theme.surfaceText
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -229,9 +229,9 @@ Item {
                     // End time — deliberately no countdown
                     StyledText {
                         text: pluginRoot ? pluginRoot.formattedSessionEnd() : ""
-                        font.pixelSize: 120
+                        font.pixelSize: Theme.fontSizeDisplayLarge * 2
                         font.weight: Font.Bold
-                        font.family: "monospace"
+                        isMonospace: true
                         color: Theme.primary
                         anchors.horizontalCenter: parent.horizontalCenter
                     }
@@ -286,7 +286,7 @@ Item {
 
                     StyledText {
                         text: I18n.trFor("sleepTime", "How much more awake time do you need?")
-                        font.pixelSize: Theme.fontSizeExtraLarge
+                        font.pixelSize: Theme.fontSizeXLarge
                         font.weight: Font.Bold
                         color: Theme.surfaceText
                         wrapMode: Text.WordWrap

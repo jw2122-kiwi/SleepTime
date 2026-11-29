@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 
 StyledRect {
     id: root
@@ -34,7 +35,7 @@ StyledRect {
             spacing: 6
             visible: root.iconName !== ""
 
-            DankIcon {
+            DCommon.DIcon {
                 name: root.iconName
                 size: 14
                 color: root.accentColor

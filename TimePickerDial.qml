@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 
 // Material You 3 style time picker, adapted from the DankTimeInput plugin.
 // Presented as a modal Popup for the Sleep Time settings page.
@@ -40,7 +41,7 @@ Popup {
     anchors.centerIn: parent
 
     Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.55)
+        color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
     }
 
     onOpened: {
@@ -546,7 +547,7 @@ Popup {
                     if (hourMode) {
                         for (let i = 0; i < 12; i++) {
                             const a = (-90 + i * 30) * Math.PI / 180;
-                            ctx.font = "13px sans-serif";
+                            ctx.font = Math.round(Theme.fontSizeSmall) + "px " + Theme.fontFamily;
                             ctx.fillStyle = tickColor;
                             ctx.fillText(String(i === 0 ? (root.is12Hour ? 12 : 0) : i),
                                 cx + numR * Math.cos(a),
@@ -561,7 +562,7 @@ Popup {
                     } else {
                         for (let i = 0; i < 12; i++) {
                             const a = (-90 + i * 30) * Math.PI / 180;
-                            ctx.font = "13px sans-serif";
+                            ctx.font = Math.round(Theme.fontSizeSmall) + "px " + Theme.fontFamily;
                             ctx.fillStyle = tickColor;
                             ctx.fillText(String(i * 5).padStart(2, "0"),
                                 cx + numR * Math.cos(a),
@@ -599,7 +600,7 @@ Popup {
                     } else {
                         val = String(root.draftMinute).padStart(2, "0");
                     }
-                    ctx.font = "bold 14px sans-serif";
+                    ctx.font = "bold " + Math.round(Theme.fontSizeMedium) + "px " + Theme.fontFamily;
                     ctx.fillStyle = handleTextColor;
                     ctx.fillText(val, hx, hy);
                 }
@@ -647,7 +648,7 @@ Popup {
                         height: 56
                         horizontalAlignment: TextInput.AlignHCenter
                         verticalAlignment: TextInput.AlignVCenter
-                        font.pixelSize: activeFocus ? 30 : 46
+                        font.pixelSize: activeFocus ? Theme.fontSizeXXLarge : Theme.fontSizeDisplay
                         font.weight: Font.Bold
                         color: root.inputError ? Theme.error : Theme.surfaceText
                         selectionColor: Theme.primary
@@ -722,7 +723,7 @@ Popup {
             width: parent.width
             spacing: Theme.spacingS
 
-            DankButton {
+            DCommon.DButton {
                 text: I18n.tr("Cancel")
                 iconName: "close"
                 backgroundColor: Theme.surfaceContainerHigh
@@ -732,7 +733,7 @@ Popup {
                 onClicked: root.cancelTime()
             }
 
-            DankButton {
+            DCommon.DButton {
                 text: I18n.trFor("sleepTime", "Set time")
                 iconName: "check"
                 backgroundColor: Theme.primary
